@@ -2,6 +2,7 @@
  * Cloudflare Pages Function: /api/board/file
  *
  * GET    ?id=<uuid>        the file itself (a download; PDFs and pictures open in the tab)
+ * GET    ?id=<uuid>&download=1   the same file, always saved rather than opened
  * GET    ?limits=1         { maxBytes, isAdmin, used } for the "Attach a file" box
  * POST   multipart: file, keep ("forever" | "30")   add one; returns { id, name, bytes, expires }
  * PATCH  { id, name }    change the name it is shown under (same people as delete)
@@ -128,7 +129,10 @@ export async function onRequestGet(
     if (!body) return gone();
 
     const type = String(file.content_type ?? "");
-    const inline = INLINE.test(type);
+    // ?download=1 is the Download button: save it to the device even
+    // when it's a PDF, so it can be kept, or opened in an app that reads
+    // it aloud.
+    const inline = INLINE.test(type) && !url.searchParams.get("download");
     // A file can be shown under any name; the download still gets the
     // right ending so it opens in the right program.
     let name = String(file.name);

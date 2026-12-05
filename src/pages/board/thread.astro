@@ -394,7 +394,8 @@ import "../../styles/board.css";
             : "";
           return `<li>
             <a class="bb-file-link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">${escapeHtml(f.name)}</a>
-            <span class="bb-file-size">${escapeHtml(f.size)}</span>${goes}
+            <span class="bb-file-size">${escapeHtml(f.size)}</span>
+            <a class="bb-btn bb-file-download" href="${escapeHtml(f.url)}&amp;download=1" download>Download</a>${goes}
             ${
               canEdit
                 ? `<button type="button" class="bb-btn file-rename" data-file-id="${escapeHtml(f.id)}" data-file-name="${escapeHtml(f.name)}">Rename</button> <button type="button" class="bb-btn bb-btn-danger file-remove" data-file-id="${escapeHtml(f.id)}">Remove file</button>`
