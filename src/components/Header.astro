@@ -172,7 +172,7 @@ function isActive(hrefWithHash: string): boolean {
           id="a11y-panel"
           role="dialog"
           aria-label="Accessibility options"
-          class="hidden absolute right-0 top-full z-50 mt-1 w-[22rem] max-w-[92vw] space-y-4 border border-border-soft bg-cream-card p-4 text-sm shadow-md"
+          class="hidden absolute right-0 top-full z-50 mt-1 w-[22rem] max-w-[92vw] max-sm:fixed max-sm:inset-x-4 max-sm:w-auto max-sm:max-w-none max-sm:max-h-[80dvh] max-sm:overflow-y-auto space-y-4 border border-border-soft bg-cream-card p-4 text-sm shadow-md"
         >
           <div>
             <p class="mb-2 font-display text-xs uppercase tracking-widest text-text-secondary">Text size</p>
@@ -709,6 +709,16 @@ function isActive(hrefWithHash: string): boolean {
 
     function setOpen(open) {
       panel.classList.toggle('hidden', !open);
+      // On a phone the ADA link isn't at the edge of the screen (the
+      // menu button is beside it), so a panel hung from it ran off the
+      // left. There it is pinned across the screen instead, just under
+      // the header.
+      if (open) {
+        const header = trigger.closest('header');
+        panel.style.top = window.matchMedia('(max-width: 639px)').matches && header
+          ? `${Math.round(header.getBoundingClientRect().bottom) + 4}px`
+          : '';
+      }
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
     trigger.addEventListener('click', (e) => {
