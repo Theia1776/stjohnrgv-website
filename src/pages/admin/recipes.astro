@@ -193,10 +193,13 @@ import FileDrop from "../../components/FileDrop.astro";
       .map((m) => escapeHtml(m))
       .join(" · ");
 
+    // Each recipe folds down to its title line, so the queue reads as a
+    // list. Tap the title to open everything else.
     return `<article class="border ${r.published ? "border-border-soft" : "border-sacred-gold"} bg-cream-card p-5 shadow-sm" data-id="${escapeHtml(r.id)}">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+      <details class="recipe-fold"${openRecipes.has(r.id) ? " open" : ""}>
+      <summary class="recipe-summary flex cursor-pointer list-none flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 class="font-display text-xl text-text-primary">${escapeHtml(r.title)}</h2>
+          <h2 class="font-display text-xl text-text-primary"><span class="recipe-chevron" aria-hidden="true">▸</span> ${escapeHtml(r.title)}</h2>
           <p class="mt-1 text-xs uppercase tracking-widest text-text-secondary">
             ${r.fasting ? "Fasting" : "Everyday"}${r.category ? ` · ${escapeHtml(r.category)}` : " · unfiled"}
             ${r.submitted_by_name ? ` · from ${escapeHtml(r.submitted_by_name)}` : ""}
@@ -212,7 +215,7 @@ import FileDrop from "../../components/FileDrop.astro";
               : "border-sacred-gold text-brand-tan-dark"
           }">${r.published ? "Posted" : "Waiting"}</span>
         </div>
-      </div>
+      </summary>
 
       ${glutenNotice(r)}
 
@@ -328,6 +331,7 @@ import FileDrop from "../../components/FileDrop.astro";
         <button type="button" class="btn btn-secondary text-sm ml-auto" data-action="delete">Delete</button>
         <span class="row-status text-sm text-text-secondary"></span>
       </div>
+      </details>
     </article>`;
   }
 
@@ -362,6 +366,22 @@ import FileDrop from "../../components/FileDrop.astro";
       return terms.every((t) => hay.includes(t));
     });
   }
+
+  // Which recipes are unfolded, so saving or posting one (which redraws
+  // the list) doesn't snap it shut under your hand.
+  const openRecipes = new Set<string>();
+  document.getElementById("recipe-rows")?.addEventListener(
+    "toggle",
+    (e) => {
+      const fold = e.target as HTMLDetailsElement;
+      if (!fold.classList?.contains("recipe-fold")) return;
+      const id = fold.closest<HTMLElement>("article")?.dataset.id;
+      if (!id) return;
+      if (fold.open) openRecipes.add(id);
+      else openRecipes.delete(id);
+    },
+    true,
+  );
 
   function render() {
     const rows = document.getElementById("recipe-rows") as HTMLDivElement;
@@ -739,3 +759,19 @@ import FileDrop from "../../components/FileDrop.astro";
   document.getElementById("admin-search")?.addEventListener("input", render);
   document.getElementById("admin-filter")?.addEventListener("change", render);
 </script>
+
+<!-- Global: the cards are drawn by the script after the page loads, so
+     Astro's per-page style scoping would never reach them. -->
+<style is:global>
+  .recipe-summary::-webkit-details-marker { display: none; }
+  .recipe-chevron {
+    display: inline-block;
+    color: var(--color-sacred-gold);
+    font-size: 0.9rem;
+    transition: transform 200ms ease;
+  }
+  .recipe-fold[open] .recipe-chevron { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .recipe-chevron { transition: none; }
+  }
+</style>
