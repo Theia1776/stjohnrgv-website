@@ -56,7 +56,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── APPROVALS ─────────────── -->
       <section id="section-approvals" class="admin-section mt-10 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Waiting for Approval</span>
@@ -79,7 +79,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── MEMBERS ─────────────── -->
       <section id="section-members" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Members &amp; Directory</span>
@@ -119,7 +119,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── EMAIL ─────────────── -->
       <section id="section-email" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Email the Parish</span>
@@ -141,7 +141,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
       </section>
 
       <section id="section-prayers" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Prayer Requests</span>
@@ -163,7 +163,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
       </section>
 
       <section id="section-newsletter" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Parish Newsletter</span>
@@ -189,7 +189,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── CATECHISM ─────────────── -->
       <section id="section-catechism" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Catechism Lessons</span>
@@ -213,7 +213,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── RECIPES ─────────────── -->
       <section id="section-recipes" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">An Orthodox Table</span>
@@ -236,7 +236,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── LIBRARY ─────────────── -->
       <section id="section-library" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Parish Library</span>
@@ -269,7 +269,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── SAINTS ─────────────── -->
       <section id="section-saints" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Catalog of the Saints</span>
@@ -295,7 +295,7 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
 
       <!-- ─────────────── USEFUL LINKS ─────────────── -->
       <section id="section-links" class="admin-section mt-8 scroll-mt-24">
-        <details class="admin-fold" open>
+        <details class="admin-fold">
           <summary class="admin-summary">
             <span class="fold-chevron" aria-hidden="true">▸</span>
             <span class="font-display text-xl text-text-primary">Useful Links</span>
@@ -429,25 +429,17 @@ const saintCount = Object.keys(import.meta.glob("../../data/saints/*.json")).len
     el.classList.add("text-liturgical-red");
   }
 
-  // ============ FOLDS: remember what you left open ============
-  const OPEN_KEY = "stjohn_admin_open";
+  // ============ FOLDS: every section starts shut ============
+  // The page used to open everything on a first visit and then remember
+  // whatever you left open, so it came back as a long scroll. Theia asked
+  // for it shut by default: the headings (and their counts) are the
+  // overview, and a section opens with a tap or from the jump bar.
   function initFolds() {
-    const stored = localStorage.getItem(OPEN_KEY);
-    // First visit: everything open. After that, whatever shape you left.
-    const openSet: Set<string> | null = stored ? new Set(JSON.parse(stored) as string[]) : null;
-
-    document.querySelectorAll<HTMLElement>("section.admin-section").forEach((section) => {
-      const fold = section.querySelector("details");
-      if (!fold) return;
-      if (openSet) fold.open = openSet.has(section.id);
-      fold.addEventListener("toggle", () => {
-        const open: string[] = [];
-        document.querySelectorAll<HTMLElement>("section.admin-section").forEach((s) => {
-          if (s.querySelector("details")?.open) open.push(s.id);
-        });
-        localStorage.setItem(OPEN_KEY, JSON.stringify(open));
-      });
-    });
+    try {
+      localStorage.removeItem("stjohn_admin_open");
+    } catch {
+      // Storage blocked; nothing was being remembered anyway.
+    }
   }
 
   // ============ JUMPS: instant, and open the fold you landed on ============
