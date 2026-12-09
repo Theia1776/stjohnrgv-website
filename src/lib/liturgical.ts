@@ -92,6 +92,8 @@ const VESTMENT = {
   green: { hex: "#5B7A4A", textHex: "#FAF7F0", textVar: "var(--color-cream-bg)", name: "Green" },
   blue: { hex: "#4A6B8A", textHex: "#FAF7F0", textVar: "var(--color-cream-bg)", name: "Blue" },
   purple: { hex: "#5B3A5C", textHex: "#FAF7F0", textVar: "var(--color-cream-bg)", name: "Purple" },
+  // Nativity Fast: the parish wears burgundy (Fr. Antonios, Dec 2026), not purple.
+  burgundy: { hex: "#6E1F33", textHex: "#FAF7F0", textVar: "var(--color-cream-bg)", name: "Burgundy" },
   black: { hex: "#2C2828", textHex: "#FAF7F0", textVar: "var(--color-cream-bg)", name: "Black" },
 } as const;
 
@@ -106,6 +108,7 @@ const VESTMENT_VAR: Record<VestmentKey, string> = {
   green: "var(--color-liturgical-green)",
   blue: "var(--color-liturgical-blue)",
   purple: "var(--color-liturgical-purple)",
+  burgundy: "var(--color-liturgical-burgundy)",
   black: "var(--color-liturgical-black)",
 };
 
@@ -215,7 +218,7 @@ const SEASONS: Record<SeasonKey, SeasonTemplate> = {
   },
   "nativity-fast": {
     label: "Nativity Fast",
-    vestment: "purple",
+    vestment: "burgundy",
     description: "A forty-day fast (Nov 28 – Jan 6 NS) preparing for the Nativity of Christ.",
     bannerHeadline: "Nativity Fast",
     bannerSubline: "Preparing for the coming of Christ.",

@@ -61,10 +61,10 @@ describe("spec test cases (2026 Paschal cycle)", () => {
     assert.equal(s.vestmentName, "White");
   });
 
-  it("2026-12-25 (civil Christmas Eve+1) → nativity-fast, purple", () => {
+  it("2026-12-25 (civil Christmas Eve+1) → nativity-fast, burgundy", () => {
     const s = getLiturgicalSeason(d("2026-12-25"));
     assert.equal(s.seasonKey, "nativity-fast");
-    assert.equal(s.vestmentName, "Purple");
+    assert.equal(s.vestmentName, "Burgundy");
   });
 
   it("2027-01-07 → nativity-season, gold", () => {
