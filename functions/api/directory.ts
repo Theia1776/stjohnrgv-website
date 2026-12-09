@@ -181,12 +181,29 @@ export async function onRequestPatch(
     // write anything.
     const { data: viewer, error: viewerError } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_master_admin")
       .eq("id", session.user.id)
       .single();
     if (viewerError) return wrap(jsonResponse({ error: viewerError.message }, 500));
     if (viewer?.role !== "admin") {
       return wrap(jsonResponse({ error: "Forbidden" }, 403));
+    }
+
+    // Same protections as admin/update-contact: the master admin's row is
+    // untouchable by anyone else, and only the master may change another
+    // admin's role.
+    const { data: target } = await supabase
+      .from("profiles")
+      .select("role, is_master_admin")
+      .eq("id", userId)
+      .maybeSingle();
+    if (target?.is_master_admin === true && userId !== session.user.id) {
+      return wrap(jsonResponse({ error: "This account is protected and can't be edited." }, 403));
+    }
+    if (target?.role === "admin" && viewer?.is_master_admin !== true) {
+      return wrap(
+        jsonResponse({ error: "Only the master admin can change an admin's role." }, 403),
+      );
     }
 
     const { data, error } = await supabase

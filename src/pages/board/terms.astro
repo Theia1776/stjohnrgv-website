@@ -136,7 +136,7 @@ import { TERMS_VERSION } from "../../lib/board-terms";
     <section id="agree-panel" class="hidden mt-12 border border-border-soft bg-cream-card p-5">
       <h2 class="font-display text-2xl text-text-primary">Agree to the Terms</h2>
       <p id="agree-hint" class="mt-2 text-sm text-text-secondary">
-        You've read to the end. Tick the box, then press the button to enter the board.
+        You've read to the end. Check the box, then press the button to enter the board.
       </p>
       <label class="mt-4 flex items-start gap-3 text-base">
         <input id="agree-check" type="checkbox" class="mt-1 h-5 w-5" />
@@ -184,10 +184,10 @@ import { TERMS_VERSION } from "../../lib/board-terms";
     // The box only works once they have scrolled to the end of the terms.
     check.disabled = true;
     const hint = document.getElementById("agree-hint") as HTMLElement;
-    hint.textContent = "Please read the Terms above to the end. Then you can tick the box and agree.";
+    hint.textContent = "Please read the Terms above to the end. Then you can check the box and agree.";
     const unlock = () => {
       check.disabled = false;
-      hint.textContent = "You've read to the end. Tick the box, then press the button to enter the board.";
+      hint.textContent = "You've read to the end. Check the box, then press the button to enter the board.";
     };
     new IntersectionObserver((entries, obs) => {
       if (entries.some((e) => e.isIntersecting)) {

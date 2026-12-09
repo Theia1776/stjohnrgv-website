@@ -258,7 +258,9 @@ import Layout from "../layouts/Layout.astro";
     // bounced an unauthenticated visitor — default to the login tab
     // (which is already the default, but explicit is fine).
     const params = new URLSearchParams(location.search);
-    const next = params.get("next") || "/learn/";
+    const rawNext = params.get("next") || "";
+    // Only allow a path on this site. Blocks javascript: and //other-site links.
+    const next = /^\/(?!\/)[^\\]*$/.test(rawNext) ? rawNext : "/learn/";
 
     // /register/ sends people here with ?register=1, so an invitation
     // emailed to someone lands on the form itself rather than on Sign

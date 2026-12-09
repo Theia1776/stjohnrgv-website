@@ -1278,7 +1278,7 @@ import FileDrop from "../../components/FileDrop.astro";
         );
         await loadBooks();
       } else if (!skipped) {
-        setRegisterStatus("Nothing new in storage — every file already has a catalogue entry.");
+        setRegisterStatus("Nothing new in storage — every file already has a catalog entry.");
       }
     } catch (err) {
       setRegisterStatus(`Failed: ${err instanceof Error ? err.message : String(err)}`, true);
@@ -1360,7 +1360,7 @@ import FileDrop from "../../components/FileDrop.astro";
     }
 
     const lines = [
-      "# St John the Forerunner — parish library",
+      "# St. John of Kronstadt — parish library",
       "",
       `${shown.length} books. ${withText} have a searchable text version, ${withPages} of those`,
       "with page numbers, so a passage can be quoted and cited to the printed page.",
@@ -1423,7 +1423,7 @@ import FileDrop from "../../components/FileDrop.astro";
     }
 
     const parts = [
-      `Parish library of St John the Forerunner — ${withText.length} books`,
+      `Parish library of St. John of Kronstadt — ${withText.length} books`,
       "Page numbers below are each book's own printed pages, where the PDF records them,",
       "so a quotation can be cited to the page it appears on.",
       "",
@@ -1822,7 +1822,7 @@ import FileDrop from "../../components/FileDrop.astro";
 
 ` +
           `Each one is byte-for-byte identical to a copy that stays. The file and its ` +
-          `catalogue entry both go, and this can't be undone.`,
+          `catalog entry both go, and this can't be undone.`,
         confirmLabel: "Remove the duplicates",
         cancelLabel: "Leave them",
         danger: true,
