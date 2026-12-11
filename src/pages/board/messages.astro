@@ -24,6 +24,9 @@ import "../../styles/board.css";
     </div>
 
     <div id="content" class="hidden">
+      <p id="sent-note" class="hidden bb-notice" role="status">
+        Sent. It's in their inbox now, and their answer will show up here.
+      </p>
       <p class="bb-notice">
         Only the people in a conversation can read it. The board has no page that shows anyone
         else's messages. They are kept on the parish's site as plain text, though, not locked away
@@ -385,15 +388,20 @@ import "../../styles/board.css";
       status.textContent = (await errorDetail(res)) || `Couldn't send that (${res.status}).`;
       return;
     }
-    const sent = await res.json();
-    // Straight into the conversation, so there's no doubt it went.
-    window.location.assign(`/board/message/?id=${encodeURIComponent(sent.id)}&sent=1`);
+    // Back to the inbox, with a note at the top so there's no doubt it went.
+    window.location.assign("/board/messages/?sent=1");
   });
 
   attachSmilies(bodyField, document.getElementById("body-smilies") as HTMLElement);
   attachFormatBar(bodyField);
 
   load().then(() => {
+    // Just sent something (from here or from a conversation): say so once,
+    // then drop ?sent=1 so a refresh doesn't say it again.
+    if (new URLSearchParams(window.location.search).get("sent") === "1") {
+      document.getElementById("sent-note")?.classList.remove("hidden");
+      history.replaceState(null, "", "/board/messages/");
+    }
     const to = new URLSearchParams(window.location.search).get("to");
     if (to) openCompose(to);
   });

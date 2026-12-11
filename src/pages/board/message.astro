@@ -23,9 +23,6 @@ import "../../styles/board.css";
     </div>
 
     <div id="content" class="hidden">
-      <p id="sent-note" class="hidden bb-notice" role="status">
-        Sent. It's in their inbox now, and you'll see their answer here.
-      </p>
       <p id="topic-note" class="hidden bb-notice"></p>
 
       <table class="bb-table">
@@ -170,9 +167,6 @@ import "../../styles/board.css";
       .join("");
 
     drawIgnore();
-    if (new URLSearchParams(window.location.search).get("sent") === "1") {
-      document.getElementById("sent-note")?.classList.remove("hidden");
-    }
     loading.classList.add("hidden");
     banner.classList.add("hidden");
     content.classList.remove("hidden");
@@ -202,8 +196,7 @@ import "../../styles/board.css";
       return;
     }
     replyBody.value = "";
-    replyStatus.textContent = "Sent.";
-    await load();
+    window.location.assign("/board/messages/?sent=1");
   });
 
   ignoreButton.addEventListener("click", async () => {
