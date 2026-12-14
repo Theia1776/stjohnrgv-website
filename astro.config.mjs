@@ -10,6 +10,9 @@ export default defineConfig({
   // absolute URLs (e.g. https://stjohnrgv.org/about/) rather than
   // relative paths. Also benefits canonical URL helpers.
   site: 'https://stjohnrgv.org',
+  // Astro 7 removes the space between text and a link that starts on a new
+  // line in the source ("on the\n<a>" became "on the<a>"). Keep whitespace as written.
+  compressHTML: false,
   integrations: [
     sitemap({
       // Exclude pages that are parishioner-private or have no SEO value.
