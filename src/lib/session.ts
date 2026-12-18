@@ -19,8 +19,6 @@
  *   4. If refresh also fails, return `user: null` and clear both
  *      cookies so the browser stops sending the dead pair.
  *
- * Both paths also confirm the profile is approved (see isApproved).
- *
  * Each handler that calls verifySession() is responsible for piping
  * `refreshedCookies` onto its response with `withSessionCookies`. The
  * helper is a no-op when there's nothing to set, so it's safe to call
@@ -96,28 +94,6 @@ export function withSessionCookies(response: Response, cookies: string[]): Respo
   });
 }
 
-/**
- * True only when this person's profile says approved. The sign-in route
- * already refuses an unapproved account, but a session can come into
- * being some other way (Supabase's own sign-up or password-reset
- * endpoints), so every request is checked here too. Reads the person's
- * own row with their own token, which the profiles policy allows.
- * Anything unclear counts as "not approved": a locked-out member can
- * ask the office, an open door cannot be taken back.
- */
-async function isApproved(accessToken: string, userId: string): Promise<boolean> {
-  try {
-    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { headers: { Authorization: `Bearer ${accessToken}` } },
-    });
-    const { data, error } = await db.from("profiles").select("approved").eq("id", userId).maybeSingle();
-    return !error && data?.approved === true;
-  } catch {
-    return false;
-  }
-}
-
 export async function verifySession(request: Request): Promise<SessionResult> {
   const accessToken = readCookie(request, SESSION_COOKIE);
   const refreshToken = readCookie(request, REFRESH_COOKIE);
@@ -130,9 +106,6 @@ export async function verifySession(request: Request): Promise<SessionResult> {
   if (accessToken) {
     const { data, error } = await auth.auth.getUser(accessToken);
     if (!error && data.user) {
-      if (!(await isApproved(accessToken, data.user.id))) {
-        return { user: null, refreshedCookies: clearAuthCookies() };
-      }
       return { user: data.user, refreshedCookies: [] };
     }
   }
@@ -146,10 +119,6 @@ export async function verifySession(request: Request): Promise<SessionResult> {
   if (error || !data.session || !data.user) {
     // Refresh token bad too — clear both cookies so the browser stops
     // sending dead state on every request.
-    return { user: null, refreshedCookies: clearAuthCookies() };
-  }
-
-  if (!(await isApproved(data.session.access_token, data.user.id))) {
     return { user: null, refreshedCookies: clearAuthCookies() };
   }
 
