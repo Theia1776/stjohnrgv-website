@@ -73,12 +73,23 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   let body: {
     email?: unknown; password?: unknown;
-    first_name?: unknown; last_name?: unknown; phone?: unknown;
+    first_name?: unknown; last_name?: unknown; phone?: unknown; t?: unknown;
   };
   try {
     body = await context.request.json();
   } catch {
     return jsonResponse({ error: "Invalid JSON body." }, 400);
+  }
+
+  // Page-load time check: a person's browser sends the moment the form
+  // appeared; a script posting straight at this address does not. Turns
+  // away the cheap kind of spam without a puzzle for real people.
+  {
+    const shown = typeof body.t === "number" ? body.t : NaN;
+    const age = Date.now() - shown;
+    if (!(age >= 2000 && age <= 86_400_000)) {
+      return jsonResponse({ error: "Please reload the page and try again." }, 400);
+    }
   }
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";

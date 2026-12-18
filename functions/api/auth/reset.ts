@@ -105,16 +105,24 @@ export async function onRequestPost(
     );
   }
 
+  // Spend an attempt BEFORE looking at the code, and only one request at a
+  // time can spend any given one. The update succeeds only if the count is
+  // still what we read; a flood of simultaneous guesses all read the same
+  // count, so one gets through and the rest are turned away. (Counting after
+  // the check let them all be judged before any was counted.)
+  const { data: spent } = await admin
+    .from("password_resets")
+    .update({ attempts: (live[0].attempts as number) + 1 })
+    .eq("id", live[0].id)
+    .eq("attempts", live[0].attempts as number)
+    .select("id");
+  if (!spent || spent.length === 0) {
+    return jsonResponse({ error: "Too many tries at once. Wait a moment and try again." }, 429);
+  }
+
   const submittedHash = await hashCode(code, context.env.SUPABASE_SERVICE_ROLE_KEY);
   const row = live.find((r) => timingSafeEqual(submittedHash, r.code_hash as string));
-  if (!row) {
-    // Burn an attempt so the 6-digit space can't be ground down.
-    await admin
-      .from("password_resets")
-      .update({ attempts: (live[0].attempts as number) + 1 })
-      .eq("id", live[0].id);
-    return invalid();
-  }
+  if (!row) return invalid();
 
   // Code is good — set the new password via the Admin API.
   const { error: updateErr } = await admin.auth.admin.updateUserById(row.user_id, {

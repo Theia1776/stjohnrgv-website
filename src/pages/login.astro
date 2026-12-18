@@ -313,6 +313,7 @@ import Layout from "../layouts/Layout.astro";
     // ============================================================
     // REGISTER
     // ============================================================
+    const pageShownAt = Date.now();
     const registerForm = document.getElementById("register-form") as HTMLFormElement;
     const registerErr = document.getElementById("register-error") as HTMLParagraphElement;
     const registerBtn = document.getElementById("register-submit") as HTMLButtonElement;
@@ -331,6 +332,7 @@ import Layout from "../layouts/Layout.astro";
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            t: pageShownAt,
             first_name: (document.getElementById("register-first-name") as HTMLInputElement).value,
             last_name: (document.getElementById("register-last-name") as HTMLInputElement).value,
             email: (document.getElementById("register-email") as HTMLInputElement).value,

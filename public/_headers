@@ -29,12 +29,13 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-  # Content-Security-Policy is deliberately NOT set here yet. Getting
-  # it wrong silently breaks a page rather than warning about it, and
-  # this site loads Google Fonts, uses inline <script> blocks that
-  # Astro emits, and talks to Supabase. A real policy needs those
-  # enumerated and then tested page by page with the browser console
-  # open. Worth doing; not worth guessing at.
+  # Content-Security-Policy, in REPORT-ONLY mode. Getting a policy wrong
+  # silently breaks a page, so this one only warns: a browser lists what
+  # it WOULD have blocked in its console and blocks nothing. Open pages
+  # with the console open; once it stays quiet, rename this header to
+  # Content-Security-Policy to make it real. 'unsafe-inline' stays for
+  # now because Astro emits inline <script> and <style> blocks.
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # The API answers with JSON and should never be treated as a document
 # or cached by anything in between.

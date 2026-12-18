@@ -115,6 +115,7 @@ import Layout from "../layouts/Layout.astro";
 <script>
   import { formatPhone } from "../lib/phone";
 
+  const pageShownAt = Date.now();
   const form = document.getElementById("prayer-form") as HTMLFormElement;
   const status = document.getElementById("p-status") as HTMLElement;
   const submit = document.getElementById("p-submit") as HTMLButtonElement;
@@ -137,6 +138,7 @@ import Layout from "../layouts/Layout.astro";
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          t: pageShownAt,
           name,
           kind:
             (document.querySelector('input[name="kind"]:checked') as HTMLInputElement)?.value ===

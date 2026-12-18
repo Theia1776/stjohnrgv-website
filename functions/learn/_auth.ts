@@ -9,8 +9,8 @@
  * get bounced to /login. Refreshed cookies (if any) are attached to
  * the downstream response so the browser picks up the new pair.
  *
- * We don't re-check the `approved` flag here; that's enforced at login
- * and reflected by whether the cookie pair was issued at all.
+ * The approved flag is checked inside verifySession on every request, so
+ * a session obtained some other way than the sign-in route still fails here.
  */
 
 import { verifySession, withSessionCookies } from "../../src/lib/session.ts";

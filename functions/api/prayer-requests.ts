@@ -42,6 +42,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return jsonResponse({ error: "Invalid request." }, 400);
   }
 
+  // Page-load time check: a person's browser sends the moment the form
+  // appeared; a script posting straight at this address does not. Turns
+  // away the cheap kind of spam without a puzzle for real people.
+  {
+    const shown = typeof body.t === "number" ? body.t : NaN;
+    const age = Date.now() - shown;
+    if (!(age >= 2000 && age <= 86_400_000)) {
+      return jsonResponse({ error: "Please reload the page and try again." }, 400);
+    }
+  }
+
   const name = clean(body.name, MAX_NAME);
   const kind = body.kind === "departed" ? "departed" : "living";
   if (!name) return jsonResponse({ error: "Please give a name to pray for." }, 400);
