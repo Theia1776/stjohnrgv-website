@@ -453,4 +453,4 @@ Seek listings and links from:
 ---
 
 *End of Document 02 — SEO Strategy*  
-*See also: 01-project-brief.md · 03-site-structure.md · 04-domain-analysis.md*
+*See also: HANDOFF.md*

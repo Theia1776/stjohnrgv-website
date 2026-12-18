@@ -373,7 +373,7 @@ page. Browser cache otherwise.
 - **Sitemap:** auto-generated via `@astrojs/sitemap` at build time,
   published as `https://stjohnrgv.org/sitemap-index.xml`. Configured in
   [astro.config.mjs](astro.config.mjs). Parishioner-private paths and
-  `/seasons-preview/` are filtered out.
+  other private pages are filtered out.
 - **robots.txt:** [public/robots.txt](public/robots.txt). Cloudflare also
   prepends AI-bot-blocking rules automatically; the combined live file
   is what you see at `https://stjohnrgv.org/robots.txt`.

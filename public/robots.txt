@@ -18,6 +18,5 @@ Disallow: /welcome/
 Disallow: /api/
 
 # Internal preview page — not part of the public site.
-Disallow: /seasons-preview/
 
 Sitemap: https://stjohnrgv.org/sitemap-index.xml
