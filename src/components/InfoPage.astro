@@ -1,0 +1,80 @@
+---
+// A plain, readable page for the "what to expect" and "how to" guides.
+// The page's own headings, paragraphs and lists are styled here so each
+// guide is just its words — one look across all of them.
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+}
+const { title, description, eyebrow = "St. John of Kronstadt Orthodox Mission", heading, intro } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <section class="mx-auto max-w-3xl px-4 py-16 md:py-24">
+    <p class="text-xs font-semibold uppercase tracking-widest text-brand-tan-dark">{eyebrow}</p>
+    <h1 class="mt-2 font-display text-3xl text-text-primary md:text-4xl">{heading}</h1>
+    <div class="mt-8 h-px w-24 bg-liturgical-current"></div>
+    {intro && <p class="mt-8 text-xl leading-relaxed text-text-primary/85">{intro}</p>}
+    <div class="info-body mt-8">
+      <slot />
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .info-body > h2 {
+    margin-top: 3rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+  }
+  .info-body > h2::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 1px;
+    margin-top: 0.75rem;
+    background: var(--color-liturgical-current);
+  }
+  .info-body > h3 {
+    margin-top: 1.75rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--color-text-primary);
+  }
+  .info-body > p,
+  .info-body > ul,
+  .info-body > ol,
+  .info-body > dl {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--color-text-primary) 85%, transparent);
+  }
+  .info-body > ul { list-style: disc; padding-left: 1.5rem; }
+  .info-body > ol { list-style: decimal; padding-left: 1.5rem; }
+  .info-body li + li { margin-top: 0.5rem; }
+  .info-body dt { margin-top: 1rem; font-weight: 600; color: var(--color-text-primary); }
+  .info-body dd { margin-top: 0.15rem; }
+  .info-body .note {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-border-soft);
+    border-left: 4px solid var(--color-liturgical-current);
+    background: var(--color-cream-card);
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+  .info-body .more {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border-soft);
+    font-size: 1.05rem;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import InfoPage from "../components/InfoPage.astro";
+
+// Same Google Maps drive times as the Visit page (22 Nov 2026), grouped
+// by the area people search from. Keep the two lists in step.
+const areas = [
+  {
+    name: "Brownsville",
+    time: "about 37 minutes",
+    text: "A little over half an hour from most of Brownsville.",
+  },
+  {
+    name: "Harlingen",
+    time: "about 32 minutes",
+    text: "About half an hour from the center of Harlingen.",
+  },
+  {
+    name: "Los Fresnos",
+    time: "about 16 minutes",
+    text: "We are a short drive from the center of town, just off Ted Hunt Road.",
+  },
+  {
+    name: "Port Isabel and South Padre Island",
+    time: "about 22 to 30 minutes",
+    text: "Port Isabel is about 22 minutes away and South Padre Island about 30.",
+  },
+  {
+    name: "San Benito and Rio Hondo",
+    time: "about 18 to 27 minutes",
+    text: "Both towns are within a half hour of Bayview.",
+  },
+  {
+    name: "Weslaco, McAllen and the Upper Valley",
+    time: "about 51 minutes to an hour",
+    text: "It is a longer drive, but you are welcome. Vespers on Saturday evening and Liturgy on Sunday morning make a good weekend.",
+  },
+];
+---
+
+<InfoPage
+  title="Orthodox Church Serving the Rio Grande Valley | Brownsville, Harlingen, McAllen, South Padre"
+  description="A traditional Orthodox church in Bayview, Texas serving Brownsville, Harlingen, Los Fresnos, Port Isabel, South Padre Island, Weslaco and McAllen. Divine Liturgy Sundays at 9 AM."
+  heading="An Orthodox Church for the Rio Grande Valley"
+  intro="We are the only parish of our kind in the Valley: a small, traditional Orthodox community on the Old Calendar, meeting in a home in Bayview, Texas."
+>
+  <div class="note">
+    <strong>Please expect a home when you pull up.</strong> We do not have a
+    separate church building at this time. See
+    <a href="/first-visit/">what to expect</a>.
+  </div>
+
+  <h2>Where we are</h2>
+  <p>
+    39737 Palm Lane Road, Bayview, TX 78566, just off Ted Hunt Road. Park in the
+    driveway, and take your shoes off at the door.
+    <a href="https://www.google.com/maps/dir/?api=1&destination=26.1637656,-97.3846545" rel="noopener external">Get directions</a>.
+  </p>
+
+  <h2>When we meet</h2>
+  <ul>
+    <li><strong>Divine Liturgy:</strong> every Sunday at 9:00 AM</li>
+    <li><strong>Vespers:</strong> every Saturday at 5:00 PM</li>
+  </ul>
+
+  <h2>Driving from your town</h2>
+  {areas.map((a) => (
+    <>
+      <h3>{a.name}: {a.time}</h3>
+      <p>{a.text}</p>
+    </>
+  ))}
+  <p>Times are approximate. Traffic and the bridges can change them.</p>
+
+  <h2>Is there an Orthodox church near me?</h2>
+  <p>
+    If you live anywhere in the Valley and are looking for an Orthodox church,
+    you are welcome here. We are glad to speak with anyone who is curious, and
+    to point Orthodox Christians who are traveling or moving to the Valley to
+    the services they need.
+  </p>
+
+  <div class="more">
+    <p>
+      <a href="/first-visit/">Your first visit</a> ·
+      <a href="/visit/">Service times</a> ·
+      <a href="/becoming-orthodox/">Becoming Orthodox</a> ·
+      <a href="/contact/">Contact us</a>
+    </p>
+  </div>
+</InfoPage>
