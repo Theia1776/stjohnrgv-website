@@ -1,0 +1,35 @@
+# Sends the parish board's daily and weekly email digests.
+#
+# Every 15 minutes this asks the site who is due a digest (daily at
+# 7 p.m. Central, weekly on Sunday at 7 p.m.) and the site sends the
+# emails. See functions/api/board/digest-run.ts.
+#
+# Needs the repository secret DIGEST_TOKEN, which must match
+# site_settings.digest_token in Supabase. GitHub can start a scheduled
+# run several minutes late, which is fine for a 7 p.m. email.
+name: Board digest
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the site to send due digests
+        env:
+          DIGEST_TOKEN: ${{ secrets.DIGEST_TOKEN }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            out=$(curl -sS -X POST "https://stjohnrgv.org/api/board/digest-run" \
+              -H "X-Digest-Token: $DIGEST_TOKEN" -w "\n%{http_code}")
+            code=$(echo "$out" | tail -n1)
+            body=$(echo "$out" | sed '$d')
+            echo "HTTP $code: $body"
+            [ "$code" = "200" ] || exit 1
+            remaining=$(echo "$body" | sed -n 's/.*"remaining":\([0-9]*\).*/\1/p')
+            [ "${remaining:-0}" -gt 0 ] || exit 0
+          done
