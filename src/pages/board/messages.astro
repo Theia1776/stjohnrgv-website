@@ -321,9 +321,19 @@ import "../../styles/board.css";
     }
   }
 
+  // Once someone is chosen, their name goes into the To box and the list
+  // folds away, so it is plain who the message is for. Clicking the box
+  // again brings the list back to pick someone else.
   function showPicked() {
     const who = people.find((p) => p.id === picked);
-    toPicked.textContent = who ? `Writing to ${who.name}.` : "Pick a name from the list.";
+    if (who) {
+      toFilter.value = who.name;
+      toSelect.hidden = true;
+      toPicked.textContent = "Click the box above to pick someone else.";
+    } else {
+      toSelect.hidden = false;
+      toPicked.textContent = "Pick a name from the list.";
+    }
   }
 
   async function openCompose(toId?: string) {
@@ -344,10 +354,23 @@ import "../../styles/board.css";
     (picked ? subject : toFilter).focus();
   }
 
-  toFilter.addEventListener("input", drawPeople);
+  toFilter.addEventListener("input", () => {
+    // Typing starts a new search, so the earlier choice no longer stands.
+    picked = "";
+    showPicked();
+    drawPeople();
+  });
+  toFilter.addEventListener("focus", () => {
+    if (!picked) return;
+    picked = "";
+    toFilter.value = "";
+    showPicked();
+    drawPeople();
+  });
   toSelect.addEventListener("change", () => {
     picked = toSelect.value;
     showPicked();
+    subject.focus();
   });
   (document.getElementById("new-message") as HTMLButtonElement).addEventListener("click", () =>
     openCompose(),
