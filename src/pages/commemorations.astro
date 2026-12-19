@@ -1,0 +1,263 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Request a Commemoration: names for the priest to remember at the
+// Divine Liturgy. Open to anyone, signed in or not. Nothing on this page
+// ever shows a request back: the list is read by the priest and the
+// parish office and nowhere else.
+---
+
+<Layout
+  noindex
+  title="Request a Commemoration | St. John of Kronstadt Orthodox Mission"
+  description="Send in the names of the living and the departed to be remembered at the Divine Liturgy at St. John of Kronstadt Orthodox Mission, Bayview TX."
+>
+  <div class="mx-auto max-w-2xl px-4 py-12 md:px-6">
+    <p class="font-display text-xs uppercase tracking-widest text-brand-tan-dark">
+      St. John of Kronstadt Orthodox Mission
+    </p>
+    <h1 class="mt-2 font-display text-4xl text-text-primary md:text-5xl">Request a Commemoration</h1>
+    <div class="mt-5 h-px w-24 bg-liturgical-current"></div>
+
+    <div class="mt-6 space-y-4 leading-relaxed text-text-primary/85">
+      <p>
+        For as long as there has been a Divine Liturgy, Christians have brought the names of
+        the people they love and asked that they be remembered at the altar. You can send those
+        names in from home.
+      </p>
+      <p>
+        At the Proskomedia, before the Liturgy begins, the priest reads the names quietly and
+        takes out a particle of bread for each one. At the end of the Liturgy those particles
+        are placed into the chalice, with the prayer that God would wash away the sins of all
+        who are remembered, by His precious Blood. The living and the departed are held together
+        in the same cup.
+      </p>
+    </div>
+
+    <h2 class="mt-8 font-display text-xl text-text-primary">Before you fill it in</h2>
+    <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-text-primary/85">
+      <li>
+        <strong>First name and last initial only,</strong> like <em>Ana G.</em> Use the name
+        given at Holy Baptism if you know it.
+      </li>
+      <li>
+        <strong>Write in English letters.</strong> The priest reads each name aloud, so write
+        Maria and not Мария.
+      </li>
+      <li>
+        <strong>Clergy and monastics first,</strong> with their rank: Archpriest John,
+        Deacon Paul, Nun Maria.
+      </li>
+      <li>For a child, you may write &ldquo;infant&rdquo; or &ldquo;child&rdquo; before the name.</li>
+      <li>
+        If someone on the departed list fell asleep within the last forty days, tick the box
+        below. The Church prays for the newly departed in a particular way through those days.
+      </li>
+      <li>
+        If a name is of someone who is not Orthodox, please say so in the note, so the priest
+        knows.
+      </li>
+    </ul>
+
+    <p class="mt-6 leading-relaxed text-text-primary/85">
+      If you would rather hand your list in on paper, that is always welcome. Give it to the
+      priest before the Liturgy. Nothing here replaces that.
+    </p>
+
+    <form id="commemoration-form" class="mt-8 space-y-6">
+      <label class="block">
+        <span class="font-display text-lg text-text-primary">For health and salvation</span>
+        <span class="block text-sm text-text-secondary">One name per line. First name and last initial only.</span>
+        <textarea
+          id="c-living"
+          rows="5"
+          maxlength="1500"
+          autocomplete="off"
+          class="mt-2 block w-full border border-border-soft bg-cream-bg px-3 py-2 text-base text-text-primary"
+        ></textarea>
+      </label>
+
+      <label class="block">
+        <span class="font-display text-lg text-text-primary">For the repose of the departed</span>
+        <span class="block text-sm text-text-secondary">One name per line. First name and last initial only.</span>
+        <textarea
+          id="c-departed"
+          rows="5"
+          maxlength="1500"
+          autocomplete="off"
+          class="mt-2 block w-full border border-border-soft bg-cream-bg px-3 py-2 text-base text-text-primary"
+        ></textarea>
+      </label>
+
+      <label class="flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" id="c-forty" class="mt-1 h-4 w-4" />
+        <span class="text-sm text-text-primary">
+          Someone on the departed list fell asleep within the last forty days
+        </span>
+      </label>
+
+      <label class="block text-xs uppercase tracking-widest text-text-secondary">
+        For which Sunday? <span aria-hidden="true" class="text-brand-tan-dark">*</span>
+        <select
+          id="c-sunday"
+          required
+          class="mt-1 block w-full border border-border-soft bg-cream-bg px-3 py-2 text-base normal-case tracking-normal text-text-primary"
+        >
+          <option value="">Choose a Sunday</option>
+        </select>
+        <span class="mt-1 block normal-case tracking-normal text-text-secondary">
+          Names are read at the Sunday Divine Liturgy. For a fortieth day or an anniversary,
+          choose the Sunday closest to it and mention the occasion in the note.
+        </span>
+      </label>
+
+      <h2 class="border-t border-border-soft pt-6 font-display text-xl text-text-primary">Your details</h2>
+
+      <label class="block text-xs uppercase tracking-widest text-text-secondary">
+        Your name <span aria-hidden="true" class="text-brand-tan-dark">*</span>
+        <input
+          id="c-by"
+          type="text"
+          required
+          maxlength="120"
+          placeholder="First name and last initial"
+          class="mt-1 block w-full border border-border-soft bg-cream-bg px-3 py-2 text-base normal-case tracking-normal text-text-primary"
+        />
+      </label>
+
+      <div class="block text-xs uppercase tracking-widest text-text-secondary">
+        How to reach you
+        <div class="mt-1 flex flex-wrap gap-2">
+          <select
+            id="c-contact-type"
+            aria-label="Email or phone"
+            class="border border-border-soft bg-cream-bg px-3 py-2 text-base normal-case tracking-normal text-text-primary"
+          >
+            <option value="Email">Email</option>
+            <option value="Phone">Phone number</option>
+          </select>
+          <input
+            id="c-contact"
+            type="text"
+            maxlength="120"
+            aria-label="Your email or phone number"
+            class="min-w-0 flex-1 border border-border-soft bg-cream-bg px-3 py-2 text-base normal-case tracking-normal text-text-primary"
+          />
+        </div>
+      </div>
+
+      <label class="block text-xs uppercase tracking-widest text-text-secondary">
+        Anything the priest should know
+        <span class="normal-case tracking-normal text-text-secondary">(optional)</span>
+        <textarea
+          id="c-note"
+          rows="3"
+          maxlength="800"
+          class="mt-1 block w-full border border-border-soft bg-cream-bg px-3 py-2 text-base normal-case tracking-normal text-text-primary"
+        ></textarea>
+      </label>
+
+      <!-- Being remembered at the altar and being printed in the
+           newsletter are two different things to agree to, so this is
+           asked separately and starts unticked. -->
+      <label class="flex items-start gap-3 cursor-pointer border-t border-border-soft pt-5">
+        <input type="checkbox" id="c-newsletter" class="mt-1 h-4 w-4" />
+        <span class="text-sm text-text-primary">
+          Also add these names to the parish prayer list in the newsletter
+        </span>
+      </label>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button type="submit" id="c-submit" class="btn btn-primary">Send the commemoration list</button>
+        <span id="c-status" role="status" class="text-sm text-text-secondary"></span>
+      </div>
+    </form>
+
+    <div class="mt-10 border border-sacred-gold p-5">
+      <h2 class="font-display text-lg text-text-primary">If it is urgent</h2>
+      <p class="mt-2 leading-relaxed text-text-primary/85">
+        For someone gravely ill, for a death in the family, or for anything that should not wait
+        for a form, please call us at <a href="tel:+19564346874">(956) 434-6874</a>.
+      </p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { formatPhone } from "../lib/phone";
+
+  const pageShownAt = Date.now();
+  const form = document.getElementById("commemoration-form") as HTMLFormElement;
+  const status = document.getElementById("c-status") as HTMLElement;
+  const submit = document.getElementById("c-submit") as HTMLButtonElement;
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+  const lines = (id: string) =>
+    val(id).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+  // The next twenty-six Sundays, a half year ahead, in the visitor's own date.
+  const select = document.getElementById("c-sunday") as HTMLSelectElement;
+  {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
+    for (let i = 0; i < 26; i++) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const label = d.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      select.add(new Option(label, iso));
+      d.setDate(d.getDate() + 7);
+    }
+  }
+
+  function showStatus(text: string, cls: string) {
+    status.textContent = text;
+    status.className = `text-sm ${cls}`;
+  }
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const living = lines("c-living");
+    const departed = lines("c-departed");
+    if (living.length + departed.length === 0) {
+      showStatus("Please add at least one name.", "text-liturgical-red");
+      return;
+    }
+    if (!select.value) {
+      showStatus("Please choose a Sunday.", "text-liturgical-red");
+      return;
+    }
+
+    submit.disabled = true;
+    showStatus("Sending…", "text-text-secondary");
+    const contactType = (document.getElementById("c-contact-type") as HTMLSelectElement).value;
+    try {
+      const res = await fetch("/api/prayer-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          t: pageShownAt,
+          living,
+          departed,
+          sunday: select.value,
+          recent_repose: (document.getElementById("c-forty") as HTMLInputElement).checked,
+          requested_by: val("c-by"),
+          contact: val("c-contact")
+            ? `${contactType}: ${contactType === "Phone" ? formatPhone(val("c-contact")) : val("c-contact")}`
+            : "",
+          in_newsletter: (document.getElementById("c-newsletter") as HTMLInputElement).checked,
+          note: (document.getElementById("c-note") as HTMLTextAreaElement).value.trim(),
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showStatus(body.error ?? `Couldn't send it (${res.status}).`, "text-liturgical-red");
+        return;
+      }
+      showStatus(body.message ?? "Thank you. Your list has been sent.", "text-brand-blue-dark");
+      form.reset();
+    } catch (err) {
+      showStatus(`Couldn't send it: ${err instanceof Error ? err.message : String(err)}`, "text-liturgical-red");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>

@@ -34,6 +34,7 @@ export default defineConfig({
         !page.includes('/reset-password') &&
         !page.includes('/welcome') &&
         !page.includes('/preview') &&
+        !page.includes('/commemorations') &&
         // Placeholders until Fr. Antonios's guides are posted; put them back then.
         !page.includes('/orthodox-vs-catholic') &&
         !page.includes('/orthodox-vs-protestant') &&

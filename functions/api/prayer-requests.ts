@@ -19,6 +19,7 @@ interface Env {
 
 const MAX_NAME = 120;
 const MAX_NOTE = 1000;
+const MAX_NAMES = 40;
 
 function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -53,24 +54,59 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
   }
 
-  const name = clean(body.name, MAX_NAME);
-  const kind = body.kind === "departed" ? "departed" : "living";
-  if (!name) return jsonResponse({ error: "Please give a name to pray for." }, 400);
-
   const supabase = createClient(SUPABASE_URL, context.env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
-  const { error } = await supabase.from("prayer_requests").insert({
-    kind,
-    name,
-    requested_by: clean(body.requested_by, MAX_NAME) || null,
-    contact: clean(body.contact, MAX_NAME) || null,
-    note: clean(body.note, MAX_NOTE) || null,
-    // Only an explicit false holds a name out of print. Anything sent
-    // before the box existed was understood as yes.
-    in_newsletter: body.in_newsletter !== false,
-  });
+  // The commemoration page sends lists of names (one row is stored per
+  // name, so the admin list and the newsletter work as they always have).
+  // The older single-name form sends `name` and `kind`; both are accepted.
+  const toNames = (v: unknown) =>
+    Array.isArray(v) ? v.map((n) => clean(n, MAX_NAME)).filter(Boolean).slice(0, MAX_NAMES) : [];
+  const living = toNames(body.living);
+  const departed = toNames(body.departed);
+  const single = clean(body.name, MAX_NAME);
+  if (single) (body.kind === "departed" ? departed : living).push(single);
+  if (living.length + departed.length === 0) {
+    return jsonResponse({ error: "Please give a name to pray for." }, 400);
+  }
+  if (living.length + departed.length > MAX_NAMES) {
+    return jsonResponse({ error: `Please send no more than ${MAX_NAMES} names at once.` }, 400);
+  }
+
+  // Which Sunday, and the forty-day flag, ride along in the note so the
+  // table needs no change and the admin list shows them as it is.
+  const noteParts: string[] = [];
+  const sunday = typeof body.sunday === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.sunday) ? body.sunday : "";
+  if (sunday) {
+    const d = new Date(`${sunday}T12:00:00Z`);
+    if (!Number.isNaN(d.getTime())) {
+      noteParts.push(
+        "For Sunday, " +
+          d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) + ".",
+      );
+    }
+  }
+  const recent = body.recent_repose === true;
+  const userNote = clean(body.note, MAX_NOTE);
+  if (userNote) noteParts.push(userNote);
+
+  const requestedBy = clean(body.requested_by, MAX_NAME) || null;
+  const contact = clean(body.contact, MAX_NAME) || null;
+  // Only an explicit false holds a name out of print. Anything sent
+  // before the box existed was understood as yes.
+  const inNewsletter = body.in_newsletter !== false;
+
+  const rows = [
+    ...living.map((name) => ({ kind: "living", name, note: noteParts.join(" ") || null })),
+    ...departed.map((name) => ({
+      kind: "departed",
+      name,
+      note: [recent ? "Fell asleep within the last 40 days." : "", ...noteParts].filter(Boolean).join(" ") || null,
+    })),
+  ].map((r) => ({ ...r, requested_by: requestedBy, contact, in_newsletter: inNewsletter }));
+
+  const { error } = await supabase.from("prayer_requests").insert(rows);
 
   if (error) {
     // Say the table is missing plainly, so a migration that hasn't
@@ -83,14 +119,19 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     );
   }
 
-  // Named back, so it is plain which name went in and for which list.
+  // Named back, so it is plain what went in.
+  const total = living.length + departed.length;
+  const parts: string[] = [];
+  if (living.length) parts.push(`${living.length} for health and salvation`);
+  if (departed.length) parts.push(`${departed.length} for the repose of the departed`);
   return jsonResponse(
     {
       ok: true,
       message:
-        `Thank you. ${name} has been added to the ${kind === "departed" ? "memorial" : "prayer"} list ` +
-        `and will be prayed for.` +
-        (body.in_newsletter === false ? ` It will not be printed in the newsletter.` : ``),
+        `Thank you. Your ${total === 1 ? "name has" : `${total} names have`} been sent to the priest ` +
+        `(${parts.join(" and ")})` +
+        (sunday ? ` for the Sunday you chose.` : `.`) +
+        (inNewsletter ? ` The names will also go on the parish prayer list in the newsletter.` : ` They will not be printed in the newsletter.`),
     },
     201,
   );
