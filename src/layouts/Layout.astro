@@ -9,6 +9,7 @@ interface Props {
   description: string;
   canonical?: string;
   ogImage?: string;
+  noindex?: boolean;
 }
 
 const SITE_URL = "https://stjohnrgv.org";
@@ -19,6 +20,7 @@ const {
   description,
   canonical = SITE_URL + Astro.url.pathname,
   ogImage = DEFAULT_OG,
+  noindex = false,
 } = Astro.props;
 
 const ogImageUrl = ogImage.startsWith("http") ? ogImage : SITE_URL + ogImage;
@@ -39,6 +41,7 @@ const liturgicalRootStyle =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Dark-theme bootstrap. Runs synchronously before the body
          renders so visitors with a saved or system-preferred dark

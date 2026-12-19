@@ -10,11 +10,12 @@ interface Props {
   eyebrow?: string;
   heading: string;
   intro?: string;
+  noindex?: boolean;
 }
-const { title, description, eyebrow = "St. John of Kronstadt Orthodox Mission", heading, intro } = Astro.props;
+const { title, description, eyebrow = "St. John of Kronstadt Orthodox Mission", heading, intro, noindex = false } = Astro.props;
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} noindex={noindex}>
   <section class="mx-auto max-w-3xl px-4 py-16 md:py-24">
     <p class="text-xs font-semibold uppercase tracking-widest text-brand-tan-dark">{eyebrow}</p>
     <h1 class="mt-2 font-display text-3xl text-text-primary md:text-4xl">{heading}</h1>

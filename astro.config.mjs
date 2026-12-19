@@ -33,6 +33,7 @@ export default defineConfig({
         !page.includes('/login') &&
         !page.includes('/reset-password') &&
         !page.includes('/welcome') &&
+        !page.includes('/preview') &&
         // noindex, and an account-holders' form besides.
         !page.includes('/table/share') &&
         // Templates that need a ?slug= to show anything. Without one
