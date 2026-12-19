@@ -127,6 +127,24 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
   </div>
 </div>
 
+<!-- Full-size icon viewer: opened by clicking an icon, closed by clicking anywhere, the Close button, or Esc. -->
+<div
+  id="icon-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Icon, full size"
+  hidden
+  class="fixed inset-0 z-[100] flex cursor-zoom-out flex-col items-center justify-center bg-black/90 p-4"
+>
+  <button
+    type="button"
+    id="icon-lightbox-close"
+    class="absolute right-3 top-3 rounded border border-white/60 bg-black/60 px-4 py-2 font-display text-sm uppercase tracking-widest text-white hover:bg-black"
+  >Close</button>
+  <img id="icon-lightbox-img" src="" alt="" class="max-h-[88vh] max-w-full object-contain" />
+  <p id="icon-lightbox-caption" class="mt-3 text-center font-display text-base text-white"></p>
+</div>
+
 <!-- iconSlug → URL map for the diptych client script -->
 <script type="application/json" id="diptych-icon-urls" is:inline set:html={saintIconUrlsJson}></script>
 
@@ -182,6 +200,35 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
     const saints = await loadSaints();
     if (!saints.length) return;
     const ICON_URLS = iconUrlsEl ? JSON.parse(iconUrlsEl.textContent) : {};
+    window.__saintIconUrls = ICON_URLS;
+
+    // Full-size icon viewer, shared with the calendar's saint pop-up.
+    const lb = document.getElementById('icon-lightbox');
+    const lbImg = document.getElementById('icon-lightbox-img');
+    const lbCap = document.getElementById('icon-lightbox-caption');
+    const lbClose = document.getElementById('icon-lightbox-close');
+    let lbReturnFocus = null;
+    window.openIconLightbox = function (url, name) {
+      if (!lb || !url) return;
+      lbReturnFocus = document.activeElement;
+      lbImg.src = url;
+      lbImg.alt = 'Icon of ' + (name || 'the saint');
+      lbCap.textContent = name || '';
+      lb.hidden = false;
+      lbClose.focus();
+    };
+    function closeIconLightbox() {
+      if (!lb || lb.hidden) return;
+      lb.hidden = true;
+      lbImg.src = '';
+      if (lbReturnFocus && lbReturnFocus.focus) lbReturnFocus.focus();
+    }
+    if (lb) {
+      lb.addEventListener('click', closeIconLightbox);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeIconLightbox();
+      });
+    }
     const MONTHS = [
       'January','February','March','April','May','June',
       'July','August','September','October','November','December',
@@ -259,7 +306,11 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
         const safeAlt = (saint.name || '')
           .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         iconArea.innerHTML =
-          '<img src="' + iconUrl + '" alt="Icon of ' + safeAlt + '" class="h-full w-full object-contain" />';
+          '<button type="button" data-icon-open class="h-full w-full cursor-zoom-in" aria-label="View the icon of ' + safeAlt + ' full size">' +
+          '<img src="' + iconUrl + '" alt="Icon of ' + safeAlt + '" class="h-full w-full object-contain" /></button>';
+        iconArea.querySelector('[data-icon-open]').addEventListener('click', function () {
+          window.openIconLightbox(iconUrl, saint.name || '');
+        });
         iconArea.hidden = false;
       } else {
         iconArea.innerHTML = '';

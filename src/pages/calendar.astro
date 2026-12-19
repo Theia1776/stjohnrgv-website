@@ -657,6 +657,13 @@ import SaintDiptych from "../components/SaintDiptych.astro";
     function renderLocalSaintInModal(local) {
       modalTitle.textContent = local.name || '';
       const parts = [];
+      // The saint's icon, if we have one: click for the full-size view.
+      const iconUrl = local.iconSlug && window.__saintIconUrls ? window.__saintIconUrls[local.iconSlug] : null;
+      if (iconUrl) {
+        parts.push(
+          `<button type="button" data-modal-icon class="mx-auto mb-4 block cursor-zoom-in border border-sacred-gold p-1.5" aria-label="View the icon of ${escapeHtml(local.name || '')} full size"><img src="${iconUrl}" alt="Icon of ${escapeHtml(local.name || '')}" class="max-h-64 w-auto object-contain" /></button>`,
+        );
+      }
       // Subtle source badge so visitors know the bio is from the
       // parish catalog rather than the upstream HTC fetch.
       parts.push(
@@ -710,6 +717,10 @@ import SaintDiptych from "../components/SaintDiptych.astro";
         parts.push(`<p class="mt-6 text-xs italic text-text-secondary">${escapeHtml(localAttrib)}</p>`);
       }
       modalBody.innerHTML = parts.join('');
+      const iconBtn = modalBody.querySelector('[data-modal-icon]');
+      if (iconBtn && window.openIconLightbox) {
+        iconBtn.addEventListener('click', () => window.openIconLightbox(iconUrl, local.name || ''));
+      }
     }
 
     async function openSaintModal(saint) {
