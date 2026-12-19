@@ -283,14 +283,23 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
     function sameSaint(target, other) {
       return !!other && other.length >= 5 && (target === other || target.startsWith(other) || other.startsWith(target));
     }
-    function catalogMatch(leadName) {
+    // Several catalogue entries can share a name stem ("Platon" the abbot
+    // and Platon of Ancyra, two Daniels, two Anthonys). When more than one
+    // matches, the one commemorated on this very day wins; otherwise the
+    // first match, as before.
+    function catalogMatch(leadName, feastKey) {
       const target = norm(leadName);
       if (!target) return null;
+      let first = null;
       for (const sa of saints) {
-        if (sameSaint(target, sa._norm)) return sa;
-        if (sa._normAliases && sa._normAliases.some((a) => sameSaint(target, a))) return sa;
+        const hit =
+          sameSaint(target, sa._norm) ||
+          (sa._normAliases && sa._normAliases.some((a) => sameSaint(target, a)));
+        if (!hit) continue;
+        if (feastKey && Array.isArray(sa.feasts) && sa.feasts.includes(feastKey)) return sa;
+        if (!first) first = sa;
       }
-      return null;
+      return first;
     }
 
     const leadCache = new Map();
@@ -319,7 +328,7 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
       if (token !== dayToken) return; // they've moved on to another day
       if (!lead) return loadFromCatalog(gregorian);
 
-      const match = catalogMatch(lead);
+      const match = catalogMatch(lead, feastKeyForGregorian(gregorian));
       if (match) return loadFromCatalog(gregorian, match);
       // Nobody in the catalogue for it: show the commemoration itself.
       return loadFromCatalog(gregorian, {
