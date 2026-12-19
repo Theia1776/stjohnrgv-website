@@ -3,6 +3,7 @@
 // The page's own headings, paragraphs and lists are styled here so each
 // guide is just its words — one look across all of them.
 import Layout from "../layouts/Layout.astro";
+import { guideNeighbors, guideOrder } from "../lib/guide-order.ts";
 
 interface Props {
   title: string;
@@ -12,6 +13,7 @@ interface Props {
   intro?: string;
   noindex?: boolean;
 }
+const guide = guideNeighbors(Astro.url.pathname);
 const { title, description, eyebrow = "St. John of Kronstadt Orthodox Mission", heading, intro, noindex = false } = Astro.props;
 ---
 
@@ -24,6 +26,17 @@ const { title, description, eyebrow = "St. John of Kronstadt Orthodox Mission", 
     <div class="info-body mt-8">
       <slot />
     </div>
+    {guide.index !== -1 && (
+      <nav aria-label="Next and previous guide" class="guide-nav mt-12 border-t border-brand-tan pt-6">
+        <p class="text-xs font-semibold uppercase tracking-widest text-brand-tan-dark">
+          Guide {guide.index + 1} of {guideOrder.length}
+        </p>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-4">
+          {guide.prev ? <a href={guide.prev.href} class="font-display">&larr; {guide.prev.name}</a> : <a href="/learn/" class="font-display">&larr; Our Faith</a>}
+          {guide.next ? <a href={guide.next.href} class="font-display">Next: {guide.next.name} &rarr;</a> : <a href="/learn/" class="font-display">Back to Our Faith &rarr;</a>}
+        </div>
+      </nav>
+    )}
   </section>
 </Layout>
 

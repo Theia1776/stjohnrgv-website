@@ -1,4 +1,5 @@
 ---
+import { guideOrder } from "../lib/guide-order.ts";
 /**
  * The menu.
  *
@@ -36,16 +37,7 @@ const navLinks = [
     label: "Our Faith",
     children: [
       { href: "/learn/", label: "Our Faith: start here" },
-      { href: "/glossary/", label: "1. A Short Glossary" },
-      { href: "/orthodox-vs-catholic/", label: "2. Orthodox & Catholic" },
-      { href: "/orthodox-vs-protestant/", label: "3. Orthodox & Protestant" },
-      { href: "/becoming-orthodox/", label: "4. Becoming Orthodox" },
-      { href: "/first-visit/", label: "5. Your First Visit" },
-      { href: "/divine-liturgy/", label: "6. The Divine Liturgy" },
-      { href: "/communion/", label: "7. Holy Communion" },
-      { href: "/sacraments/", label: "8. The Sacraments" },
-      { href: "/pray-at-home/", label: "9. Praying at Home" },
-      { href: "/prayer-rope/", label: "10. The Prayer Rope" },
+      ...guideOrder.map((g, i) => ({ href: g.href, label: `${i + 1}. ${g.menu}` })),
       { href: "/learn/library/", label: "The Library" },
       { href: "/newsletter/", label: "Parish Newsletter" },
       { href: "/learn/catechumen/", label: "For Catechumens" },
