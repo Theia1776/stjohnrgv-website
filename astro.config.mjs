@@ -34,6 +34,9 @@ export default defineConfig({
         !page.includes('/reset-password') &&
         !page.includes('/welcome') &&
         !page.includes('/preview') &&
+        // Placeholders until Fr. Antonios's guides are posted; put them back then.
+        !page.includes('/orthodox-vs-catholic') &&
+        !page.includes('/orthodox-vs-protestant') &&
         // noindex, and an account-holders' form besides.
         !page.includes('/table/share') &&
         // Templates that need a ?slug= to show anything. Without one
