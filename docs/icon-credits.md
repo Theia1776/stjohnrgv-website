@@ -47,6 +47,9 @@ Icons in `src/assets/images/`, shown in the calendar's Saint of the Day panel. E
 | veneration-of-the-precious-chains-of-the-holy-and-all.jpg | [File:Apostle Peter - 13th century icon.jpeg](https://commons.wikimedia.org/wiki/File%3AApostle_Peter_-_13th_century_icon.jpeg) | Public domain | 13th century Greek icon painter |
 | anthony-the-great.jpg | [File:Saint Anthony (Damaskinos).png](https://commons.wikimedia.org/wiki/File%3ASaint_Anthony_%28Damaskinos%29.png) | Public domain | Michael Damaskinos |
 | st-athanasius-the-great-and-st-cyril-archbishops-of.jpg | [File:S.Athanasius by M.Damaskenos (late 16th c.).jpg](https://commons.wikimedia.org/wiki/File%3AS.Athanasius_by_M.Damaskenos_%28late_16th_c.%29.jpg) | Public domain | Michael Damaskenos |
+| habakkuk.jpg | supplied by parish, origin unknown | unconfirmed | unknown |
+| zephaniah.jpg | supplied by parish, origin unknown | unconfirmed | unknown |
+| martyr-barbara-and-martyr-juliana-at-heliapolis-in-syria.jpg | supplied by parish, origin unknown (Coptic-style icon) | unconfirmed | unknown |
 
 Notes:
 
