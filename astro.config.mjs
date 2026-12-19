@@ -6,6 +6,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
+  // The old prayer-request address is in newsletters already sent.
+  redirects: { "/prayers": "/commemorations/" },
   // `site` is required for the sitemap integration so it can emit
   // absolute URLs (e.g. https://stjohnrgv.org/about/) rather than
   // relative paths. Also benefits canonical URL helpers.
@@ -34,7 +36,6 @@ export default defineConfig({
         !page.includes('/reset-password') &&
         !page.includes('/welcome') &&
         !page.includes('/preview') &&
-        !page.includes('/commemorations') &&
         // Placeholders until Fr. Antonios's guides are posted; put them back then.
         !page.includes('/orthodox-vs-catholic') &&
         !page.includes('/orthodox-vs-protestant') &&
