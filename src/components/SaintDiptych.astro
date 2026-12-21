@@ -113,6 +113,14 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
             hidden
             class="mt-3 text-sm italic leading-relaxed text-text-primary/85"
           ></p>
+          <!-- The box only has room for the life's opening; this opens the
+               whole of it, in the saint's own window on All Saints. -->
+          <a
+            data-saint-more
+            hidden
+            href="/learn/saints/"
+            class="mt-2 inline-block font-display text-sm text-brand-blue-dark no-underline hover:underline"
+          >Read the full life &rarr;</a>
         </div>
 
         <div class="mt-auto pt-5">
@@ -294,6 +302,16 @@ const saintIconUrlsJson = JSON.stringify(saintIconUrls).replace(/</g, "\\u003c")
       } else {
         bioEl.textContent = '';
         bioEl.hidden = true;
+      }
+
+      // Two sentences is a taste, not the life. When there is more than
+      // the box shows, link straight to this saint's full life.
+      const moreEl = host.querySelector('[data-saint-more]');
+      if (moreEl) {
+        const shown = bioEl.hidden ? '' : bioEl.textContent;
+        const hasMore = !isStub && saint.slug && saint.life && saint.life.trim().length > shown.length + 20;
+        moreEl.href = hasMore ? '/learn/saints/?saint=' + encodeURIComponent(saint.slug) : '/learn/saints/';
+        moreEl.hidden = !hasMore;
       }
 
       // An icon if there is one, and nothing at all if there is not.
