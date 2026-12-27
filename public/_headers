@@ -33,11 +33,12 @@
   # being report-only). It names every outside place the site is allowed
   # to load from: fonts (Google Fonts), the pdf.js reader (cdnjs), map and
   # video embeds (Google Maps, YouTube, Vimeo), the sign-in service
-  # (Supabase) and Google Translate's proxy. Anything else is refused by
-  # the browser. 'unsafe-inline' stays because Astro emits inline
-  # <script> and <style> blocks. If a new outside service is ever added
-  # and does not load, add it here.
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://translate.googleapis.com https://translate.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://translate.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://cdnjs.cloudflare.com https://translate.googleapis.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  # (Supabase), Google Translate's proxy, and the Zeffy donation forms
+  # (script loader, popup window and payment frame on the donate page).
+  # Anything else is refused by the browser. 'unsafe-inline' stays because
+  # Astro emits inline <script> and <style> blocks. If a new outside
+  # service is ever added and does not load, add it here.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://translate.googleapis.com https://translate.google.com https://www.gstatic.com https://zeffy-scripts.s3.ca-central-1.amazonaws.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://translate.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://cdnjs.cloudflare.com https://translate.googleapis.com https://www.zeffy.com https://zeffy.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://www.zeffy.com https://zeffy.com; object-src 'none'; base-uri 'self'; form-action 'self' https://www.zeffy.com https://zeffy.com; frame-ancestors 'none'
 
 # The API answers with JSON and should never be treated as a document
 # or cached by anything in between.
