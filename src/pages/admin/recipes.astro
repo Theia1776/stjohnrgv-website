@@ -446,6 +446,60 @@ import FileDrop from "../../components/FileDrop.astro";
     return true;
   }
 
+  // After recipes are posted, offer to email everyone who asked for new
+  // recipe news. Nothing is sent without a confirmation here.
+  async function offerAnnouncement(ids: string[]) {
+    if (ids.length === 0) return;
+    const titles = ids
+      .map((id) => recipes.find((r) => r.id === id)?.title ?? "")
+      .filter(Boolean);
+    const listed = titles.slice(0, 8).map((t) => `  • ${t}`);
+    if (titles.length > 8) listed.push(`  …and ${titles.length - 8} more`);
+    const goAhead = await confirmAction({
+      message: [
+        ids.length === 1
+          ? "Email everyone who asked for new-recipe emails about this recipe?"
+          : `Email everyone who asked for new-recipe emails about these ${ids.length} recipes?`,
+        "",
+        ...listed,
+        "",
+        "Each person who has unsubscribed is left out.",
+      ].join("\u000a"),
+      confirmLabel: "Send the email",
+      cancelLabel: "Not now",
+    });
+    if (!goAhead) {
+      setBulkStatus(`Posted. No email was sent.`);
+      return;
+    }
+    setBulkStatus("Sending the email…");
+    try {
+      const res = await fetch("/api/admin/recipes/announce", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBulkStatus(`Posted, but the email did not go out: ${body.error ?? res.status}`, true);
+        return;
+      }
+      if (body.recipients === 0 && body.batches === 0) {
+        setBulkStatus("Posted. Nobody is on the list yet, so no email went out.");
+        return;
+      }
+      setBulkStatus(
+        `Posted. Emailed ${body.recipients} ${body.recipients === 1 ? "person" : "people"}.` +
+          (body.failed ? ` ${body.failed} could not be reached; see the console.` : ""),
+        body.failed > 0,
+      );
+      if (body.error) console.warn("Announcement problems:", body.error);
+    } catch (err) {
+      setBulkStatus(`Posted, but the email did not go out: ${err instanceof Error ? err.message : String(err)}`, true);
+    }
+  }
+
   document.getElementById("recipe-rows")?.addEventListener("change", async (event) => {
     const select = (event.target as HTMLElement | null)?.closest(".recipe-category") as HTMLSelectElement | null;
     if (!select) return;
@@ -466,9 +520,12 @@ import FileDrop from "../../components/FileDrop.astro";
     const statusEl = article?.querySelector(".row-status") as HTMLElement | null;
 
     switch (btn.dataset.action) {
-      case "toggle-posted":
-        await patch(id, { published: !recipe.published }, statusEl);
+      case "toggle-posted": {
+        const becomingPosted = !recipe.published;
+        const posted = await patch(id, { published: becomingPosted }, statusEl);
+        if (becomingPosted && posted) await offerAnnouncement([id]);
         break;
+      }
       case "save-details": {
         const changes: Record<string, string | string[]> = {};
         for (const field of article!.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(".edit-field")) {
@@ -719,6 +776,7 @@ import FileDrop from "../../components/FileDrop.astro";
     const btn = document.getElementById("post-all-btn") as HTMLButtonElement;
     btn.disabled = true;
     let posted = 0;
+    const postedIds: string[] = [];
     const failed: string[] = [];
 
     try {
@@ -730,8 +788,10 @@ import FileDrop from "../../components/FileDrop.astro";
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ published: true }),
         });
-        if (res.ok) posted++;
-        else failed.push(recipe.title);
+        if (res.ok) {
+          posted++;
+          postedIds.push(recipe.id);
+        } else failed.push(recipe.title);
       }
       setBulkStatus(
         `Posted ${posted}.` + (failed.length ? ` ${failed.length} failed — see the console.` : ""),
@@ -739,6 +799,7 @@ import FileDrop from "../../components/FileDrop.astro";
       );
       if (failed.length) console.warn("Recipes that would not post:", failed);
       await loadRecipes();
+      await offerAnnouncement(postedIds);
     } catch (err) {
       setBulkStatus(`Stopped: ${err instanceof Error ? err.message : String(err)}`, true);
     } finally {
