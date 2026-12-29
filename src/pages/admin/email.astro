@@ -180,6 +180,7 @@ import Layout from "../../layouts/Layout.astro";
               </p>
             </div>
             <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button id="att-preview" type="button" class="btn btn-secondary text-sm" disabled>Preview PDF</button>
               <button id="att-upload" type="button" class="btn btn-primary text-sm">Attach to this email</button>
               <!-- display is set inline: .btn carries display:flex, which
                    outranks the `hidden` utility and would leave this
@@ -531,8 +532,29 @@ import Layout from "../../layouts/Layout.astro";
     const chosen = document.getElementById("att-chosen") as HTMLSpanElement;
     const file = input.files?.[0];
     chosen.textContent = file ? `${file.name} (${sizeLabel(file.size)})` : "no file chosen yet";
+    const preview = document.getElementById("att-preview") as HTMLButtonElement | null;
+    if (preview) preview.disabled = !file;
   }
   document.getElementById("att-file")?.addEventListener("change", showChosen);
+
+  // Opens the exact file that would be attached, in a new tab. It is read
+  // in the browser only, so nothing is uploaded or stored by looking.
+  document.getElementById("att-preview")?.addEventListener("click", () => {
+    const input = document.getElementById("att-file") as HTMLInputElement;
+    const status = document.getElementById("att-status") as HTMLParagraphElement;
+    const file = input.files?.[0];
+    if (!file) {
+      status.textContent = "Choose a PDF first, then preview it.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([file], { type: "application/pdf" }));
+    const win = window.open(url, "_blank", "noopener");
+    if (!win) {
+      status.textContent = "The browser blocked the preview tab. Allow pop-ups for this site and try again.";
+    }
+    // Give the new tab time to load the file before the link is released.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
 
   // Drag and drop onto the box, the way people expect from everywhere
   // else. A DataTransfer is the only way to put a dropped file back
