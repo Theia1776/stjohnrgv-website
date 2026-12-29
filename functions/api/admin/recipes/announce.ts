@@ -31,10 +31,11 @@ const SITE = "https://stjohnrgv.org";
 const BCC_BATCH_SIZE = 49;
 const BATCH_GAP_MS = 600;
 const MAX_IDS = 400;
-/** Up to this many recipes, the email lists every title with its link. */
-const LIST_ALL_UP_TO = 10;
-/** Above that, the email gives the count and this many highlights. */
-const HIGHLIGHT_COUNT = 5;
+/** Up to this many recipes, every title gets its link. */
+const LIST_ALL_UP_TO = 5;
+/** Above that: this many titles with links, then this many names only. */
+const LINKED_COUNT = 5;
+const NAMES_ONLY_COUNT = 5;
 
 function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -57,59 +58,124 @@ interface Announced {
   fasting: boolean;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Which recipes to show: up to LINKED_COUNT with links, then up to NAMES_ONLY_COUNT names only. */
+function choose(recipes: Announced[]): { linked: Announced[]; named: Announced[] } {
+  if (recipes.length <= LIST_ALL_UP_TO) return { linked: recipes, named: [] };
+  // A random spread, so the same titles are not always the ones featured.
+  const shuffled = [...recipes].sort(() => Math.random() - 0.5);
+  return {
+    linked: shuffled.slice(0, LINKED_COUNT),
+    named: shuffled.slice(LINKED_COUNT, LINKED_COUNT + NAMES_ONLY_COUNT),
+  };
+}
+
 /**
- * Up to LIST_ALL_UP_TO recipes: every title, each with its link.
- * More than that: the count, a few highlights (titles only, no links),
- * and a pointer to the books. A 300-recipe upload should not turn into
- * 300 links in one email.
+ * The email, in the parish's colors and type. Up to LIST_ALL_UP_TO
+ * recipes: every title with its link. More than that: a count, five
+ * titles with links, and five names only. Everyone gets the link to the
+ * table page, where the fasting and everyday books are.
  */
-function buildMessage(recipes: Announced[]): { subject: string; text: string } {
+function buildMessage(recipes: Announced[]): { subject: string; text: string; html: string } {
   const count = recipes.length;
   const subject =
     count === 1
       ? `New recipe on An Orthodox Table: ${recipes[0].title}`
       : `${count} new recipes on An Orthodox Table`;
-
+  const { linked, named } = choose(recipes);
   const bookOf = (r: Announced) => (r.fasting ? "fasting book" : "everyday book");
+  const linkOf = (r: Announced) =>
+    `${SITE}/table/recipe/?slug=${encodeURIComponent(r.slug)}`;
   const intro =
     count === 1
-      ? "A new recipe has been posted to An Orthodox Table:"
+      ? "A new recipe has been posted to An Orthodox Table."
       : `${count} new recipes have been posted to An Orthodox Table.`;
+  const allLinked = count <= LIST_ALL_UP_TO;
 
-  let listing: string[];
-  if (count <= LIST_ALL_UP_TO) {
-    listing = recipes.map(
-      (r) => `- ${r.title} (${bookOf(r)}): ${SITE}/table/recipe/?slug=${encodeURIComponent(r.slug)}`,
-    );
+  // ---- plain text (the fallback) ----
+  const textLines = [intro, ""];
+  if (allLinked) {
+    textLines.push(...linked.map((r) => `- ${r.title} (${bookOf(r)}): ${linkOf(r)}`));
   } else {
-    // Highlights: alternate between the two books so both are represented.
-    const fasting = recipes.filter((r) => r.fasting);
-    const everyday = recipes.filter((r) => !r.fasting);
-    const picks: Announced[] = [];
-    for (let i = 0; picks.length < HIGHLIGHT_COUNT && (i < fasting.length || i < everyday.length); i++) {
-      if (i < fasting.length && picks.length < HIGHLIGHT_COUNT) picks.push(fasting[i]);
-      if (i < everyday.length && picks.length < HIGHLIGHT_COUNT) picks.push(everyday[i]);
-    }
-    listing = [
-      "A few of the new ones:",
-      ...picks.map((r) => `- ${r.title} (${bookOf(r)})`),
-      "",
-      `Browse them all in the books: ${SITE}/table/`,
-    ];
+    textLines.push("A few with links:");
+    textLines.push(...linked.map((r) => `- ${r.title} (${bookOf(r)}): ${linkOf(r)}`));
+    textLines.push("", "And a few more:");
+    textLines.push(...named.map((r) => `- ${r.title} (${bookOf(r)})`));
   }
-
-  const text = [
-    intro,
+  textLines.push(
     "",
-    ...listing,
-    "",
-    "Everyday recipes are for signed-in members of the parish. The fasting book is open to everyone.",
+    "The fasting book is open to everyone. The everyday book is for signed-in members of the parish. Either way, start at the table.",
+    `${SITE}/table/`,
     "",
     "You're getting this because you asked for new-recipe emails on An Orthodox Table.",
-    `To stop getting them, go to ${SITE}/table/ and use the Unsubscribe option in the box at the bottom of the page.`,
-  ].join("\n");
+    `To stop getting them, visit ${SITE}/table/ and use Unsubscribe in the box at the bottom.`,
+    "",
+    "St. John of Kronstadt Orthodox Mission · 39737 Palm Lane Road, Bayview, TX 78566 · (956) 434-6874",
+  );
+  const text = textLines.join("\n");
 
-  return { subject, text };
+  // ---- HTML: the approved layout ----
+  const linkedItems = linked
+    .map(
+      (r) =>
+        `<li style="margin:0 0 8px 0;"><a href="${linkOf(r)}" style="color:#32709C;text-decoration:underline;">${escapeHtml(r.title)}</a> <span style="color:#5C6B7A;font-size:15px;">(${bookOf(r)})</span></li>`,
+    )
+    .join("");
+  const namedItems = named
+    .map(
+      (r) =>
+        `<li style="margin:0 0 8px 0;color:#2C3E50;">${escapeHtml(r.title)} <span style="color:#5C6B7A;font-size:15px;">(${bookOf(r)})</span></li>`,
+    )
+    .join("");
+  const listBlocks = allLinked
+    ? `<ul style="margin:0 0 24px 0;padding-left:22px;">${linkedItems}</ul>`
+    : `<p style="margin:0 0 8px 0;">A few with links:</p>
+  <ul style="margin:0 0 20px 0;padding-left:22px;">${linkedItems}</ul>
+  <p style="margin:0 0 8px 0;">And a few more:</p>
+  <ul style="margin:0 0 24px 0;padding-left:22px;">${namedItems}</ul>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#FAF7F0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F0;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #E5DFD3;">
+<tr><td style="padding:32px 36px 8px 36px;">
+  <p style="margin:0;font-family:Cinzel,'Times New Roman',Times,serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7D6232;">St. John of Kronstadt Orthodox Mission</p>
+  <h1 style="margin:8px 0 0 0;font-family:Cinzel,'Times New Roman',Times,serif;font-weight:400;font-size:30px;line-height:1.2;color:#2C3E50;">An Orthodox Table</h1>
+  <div style="margin-top:16px;width:96px;height:1px;background:#C9A84C;line-height:1px;font-size:1px;">&nbsp;</div>
+</td></tr>
+<tr><td style="padding:20px 36px 8px 36px;font-family:'Crimson Pro',Georgia,'Times New Roman',Times,serif;font-size:18px;line-height:1.55;color:#2C3E50;">
+  <p style="margin:0 0 16px 0;">${escapeHtml(intro)}</p>
+  ${listBlocks}
+  <p style="margin:0 0 24px 0;">The fasting book is open to everyone. The everyday book is for signed-in members of the parish. Either way, start at the table.</p>
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#32709C;">
+    <a href="${SITE}/table/" style="display:inline-block;padding:12px 22px;font-family:Cinzel,'Times New Roman',Times,serif;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#FFFFFF;text-decoration:none;">Open An Orthodox Table</a>
+  </td></tr></table>
+</td></tr>
+<tr><td style="padding:28px 36px 32px 36px;border-top:1px solid #E5DFD3;font-family:'Crimson Pro',Georgia,'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#5C6B7A;">
+  <p style="margin:0 0 10px 0;">You're getting this because you asked for new-recipe emails on An Orthodox Table. To stop getting them, visit <a href="${SITE}/table/" style="color:#32709C;">the table page</a> and use Unsubscribe in the box at the bottom.</p>
+  <p style="margin:0;">St. John of Kronstadt Orthodox Mission &middot; 39737 Palm Lane Road, Bayview, TX 78566 &middot; (956) 434-6874</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+
+  return { subject, text, html };
 }
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
@@ -173,7 +239,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return wrap(jsonResponse({ recipients: 0, batches: 0, failed: 0, announced: recipes.length }, 200));
     }
 
-    const { subject, text } = buildMessage(recipes as Announced[]);
+    const { subject, text, html } = buildMessage(recipes as Announced[]);
 
     let batches = 0;
     let failed = 0;
@@ -188,6 +254,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         replyTo: officeAddress,
         subject,
         text,
+        html,
       });
       if (result.ok) batches++;
       else {
