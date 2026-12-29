@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { Image } from "astro:assets";
+import RecipeEmailSignup from "../../components/RecipeEmailSignup.astro";
 import euphrosynos from "../../assets/images/st-euphrosynos-the-cook.jpg";
 
 // An Orthodox Table — the front of the parish recipe collection.
@@ -19,6 +20,7 @@ import euphrosynos from "../../assets/images/st-euphrosynos-the-cook.jpg";
     </p>
     <h1 class="mt-2 font-display text-4xl text-text-primary md:text-5xl">An Orthodox Table</h1>
     <div class="mt-5 h-px w-24 bg-liturgical-current"></div>
+    <RecipeEmailSignup />
     <!-- The three books, first on the page.
          They used to sit below the patron's life and the fasting
          panel, so a cook who came for a recipe scrolled past a
@@ -261,94 +263,8 @@ import euphrosynos from "../../assets/images/st-euphrosynos-the-cook.jpg";
       </p>
     </section>
 
-    <section class="mt-12 border-t border-border-soft pt-8" id="recipe-emails">
-      <h2 class="font-display text-xl text-text-primary">Get an email when new recipes are posted</h2>
-      <p class="mt-3 max-w-2xl text-text-primary/85 leading-relaxed">
-        Leave your email address and we will send a short note when new recipes go up.
-        It comes from the parish office, and we never share your address.
-      </p>
-      <form id="recipe-email-form" class="mt-5 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end" novalidate>
-        <label class="flex-1">
-          <span class="block text-sm font-semibold text-text-primary">Email address</span>
-          <input
-            id="recipe-email-input"
-            type="email"
-            name="email"
-            autocomplete="email"
-            required
-            class="mt-1 w-full border border-border-soft bg-cream-bg px-3 py-2 text-text-primary"
-          />
-        </label>
-        <!-- Hidden from people; a bot that fills it in is quietly ignored. -->
-        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
-        <div class="flex gap-2">
-          <button type="button" id="recipe-email-subscribe" class="btn btn-primary text-sm">Sign me up</button>
-          <button type="button" id="recipe-email-unsubscribe" class="btn btn-secondary text-sm">Unsubscribe</button>
-        </div>
-      </form>
-      <p id="recipe-email-status" class="mt-3 text-sm text-text-secondary" role="status" aria-live="polite"></p>
-    </section>
-
   </main>
 </Layout>
-
-<script>
-  // Sign up for, or leave, the "new recipes" emails. Both buttons send
-  // only the address; the server answers the same either way for
-  // unsubscribing, so the form cannot show who is on the list.
-  const form = document.getElementById("recipe-email-form") as HTMLFormElement | null;
-  const input = document.getElementById("recipe-email-input") as HTMLInputElement | null;
-  const status = document.getElementById("recipe-email-status");
-  const subscribeBtn = document.getElementById("recipe-email-subscribe") as HTMLButtonElement | null;
-  const unsubscribeBtn = document.getElementById("recipe-email-unsubscribe") as HTMLButtonElement | null;
-
-  async function send(action: "subscribe" | "unsubscribe") {
-    if (!input || !form || !status) return;
-    const email = input.value.trim();
-    const honeypot = (form.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
-    if (!email) {
-      status.textContent = "Please type your email address first.";
-      status.className = "mt-3 text-sm text-liturgical-red";
-      return;
-    }
-    if (subscribeBtn) subscribeBtn.disabled = true;
-    if (unsubscribeBtn) unsubscribeBtn.disabled = true;
-    status.textContent = "Saving…";
-    status.className = "mt-3 text-sm text-text-secondary";
-    try {
-      const res = await fetch("/api/recipes/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, action, website: honeypot }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        status.textContent = body.error ?? "Something went wrong. Please try again.";
-        status.className = "mt-3 text-sm text-liturgical-red";
-        return;
-      }
-      status.textContent =
-        action === "subscribe"
-          ? "Thank you. You're on the list for new recipes."
-          : "If that address was on the list, it has been removed.";
-      status.className = "mt-3 text-sm text-text-primary";
-      if (action === "subscribe") input.value = "";
-    } catch {
-      status.textContent = "Could not reach the server. Please try again.";
-      status.className = "mt-3 text-sm text-liturgical-red";
-    } finally {
-      if (subscribeBtn) subscribeBtn.disabled = false;
-      if (unsubscribeBtn) unsubscribeBtn.disabled = false;
-    }
-  }
-
-  subscribeBtn?.addEventListener("click", () => send("subscribe"));
-  unsubscribeBtn?.addEventListener("click", () => send("unsubscribe"));
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    send("subscribe");
-  });
-</script>
 
 <script>
   // Searching both books from the front page. Everything the viewer is

@@ -1,4 +1,5 @@
 ---
+import RecipeEmailSignup from "./RecipeEmailSignup.astro";
 // One shelf of An Orthodox Table. /table/fasting/, /table/everyday/
 // and /table/gluten-free/ all render this with a different `book`, so
 // they can't drift apart in look or behaviour.
@@ -60,10 +61,15 @@ const { book, heading, blurb, help } = Astro.props;
     )
   }
 
+  <RecipeEmailSignup />
+
   <!-- Searching and filtering happen here in the browser: a parish
        collection is small enough that every recipe is already loaded,
-       and a dish you half-remember is found by typing, not by paging. -->
-  <div class="mt-8 flex flex-wrap items-center gap-3">
+       and a dish you half-remember is found by typing, not by paging.
+       The Search button does the same thing as pressing Enter, and says
+       so when it has been pressed, because not everyone will think to
+       press Enter. -->
+  <form id="recipe-search-form" role="search" class="mt-8 flex flex-wrap items-center gap-3">
     <label for="recipe-search" class="sr-only">Search these recipes</label>
     <input
       id="recipe-search"
@@ -71,6 +77,8 @@ const { book, heading, blurb, help } = Astro.props;
       placeholder="Search by name or ingredient…"
       class="min-w-0 flex-1 border border-border-soft bg-cream-card px-3 py-2 text-sm focus:outline-none focus:ring-2"
     />
+    <button type="submit" id="recipe-search-btn" class="btn btn-primary text-sm">Search</button>
+    <button type="button" id="recipe-search-clear" class="btn btn-secondary text-sm" hidden>Clear</button>
     <label for="recipe-category" class="sr-only">Filter by kind of dish</label>
     <select
       id="recipe-category"
@@ -78,8 +86,8 @@ const { book, heading, blurb, help } = Astro.props;
     >
       <option value="">All kinds</option>
     </select>
-    <span id="recipe-count" class="text-sm text-text-secondary" role="status"></span>
-  </div>
+    <span id="recipe-count" class="w-full text-sm text-text-secondary" role="status" aria-live="polite"></span>
+  </form>
 
   <p id="recipe-loading" class="mt-8 text-sm italic text-text-secondary">Loading recipes…</p>
   <p id="recipe-error" hidden role="alert" class="mt-8 text-sm text-liturgical-red"></p>
@@ -95,8 +103,19 @@ const { book, heading, blurb, help } = Astro.props;
   </p>
 </main>
 
+<style>
+  /* The group summary is the clickable heading. Native details/summary
+     does the opening and closing; this only hides the default marker and
+     says what the click will do. */
+  .recipe-group-summary::-webkit-details-marker { display: none; }
+  .recipe-group-summary:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 4px; }
+  .recipe-group-chevron::after { content: "Open ↓"; }
+  .recipe-group[open] > .recipe-group-summary .recipe-group-chevron::after { content: "Close ↑"; }
+</style>
+
 <script>
   import { RECIPE_CATEGORIES, categoryOf, groupOf } from "../lib/recipe-categories";
+
 
   type Recipe = {
     slug: string;
@@ -238,11 +257,20 @@ const { book, heading, blurb, help } = Astro.props;
           })
           .join("");
 
-        return `<section class="mb-8">
-          <h2 class="font-display text-base text-text-primary">${escapeHtml(label)}</h2>
+        // Each group starts closed, so the page is a short list of kinds
+        // of dish to choose from, and a cook opens the one they want.
+        // While someone is searching or has picked a kind, the matches
+        // are the point, so those groups open on their own.
+        const searching = terms.length > 0 || wanted !== "";
+        return `<details class="recipe-group mb-4 border-b border-border-soft pb-3"${searching ? " open" : ""}>
+          <summary class="recipe-group-summary flex cursor-pointer list-none items-baseline gap-3 py-2">
+            <h2 class="font-display text-base text-text-primary">${escapeHtml(label)}</h2>
+            <span class="text-sm text-text-secondary">${rows.length} ${rows.length === 1 ? "recipe" : "recipes"}</span>
+            <span class="recipe-group-chevron ml-auto text-sm text-brand-tan-dark" aria-hidden="true"></span>
+          </summary>
           <div class="mt-1 h-px w-12 bg-liturgical-current"></div>
           ${body}
-        </section>`;
+        </details>`;
       })
       .join("");
 
@@ -258,6 +286,35 @@ const { book, heading, blurb, help } = Astro.props;
 
   searchEl.addEventListener("input", render);
   categoryEl.addEventListener("change", render);
+  const searchForm = document.getElementById("recipe-search-form") as HTMLFormElement;
+  const searchButton = document.getElementById("recipe-search-btn") as HTMLButtonElement;
+  const clearButton = document.getElementById("recipe-search-clear") as HTMLButtonElement;
+
+  // The Search button runs the search (the same as Enter) and shows that
+  // it was pressed: its label changes and a Clear button appears.
+  function syncSearchControls() {
+    clearButton.hidden = searchEl.value.trim() === "" && categoryEl.value === "";
+  }
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    render();
+    syncSearchControls();
+    searchButton.textContent = "Searched";
+    searchButton.setAttribute("aria-pressed", "true");
+    window.setTimeout(() => {
+      searchButton.textContent = "Search";
+      searchButton.removeAttribute("aria-pressed");
+    }, 1500);
+  });
+  clearButton.addEventListener("click", () => {
+    searchEl.value = "";
+    categoryEl.value = "";
+    render();
+    syncSearchControls();
+    searchEl.focus();
+  });
+  searchEl.addEventListener("input", syncSearchControls);
+  categoryEl.addEventListener("change", syncSearchControls);
 
   /**
    * Only the categories this book actually has. Offering "Lamb" in the

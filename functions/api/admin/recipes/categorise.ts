@@ -135,7 +135,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           left_alone: leftAlone,
           failed,
           still_unfiled: stillUnfiled ?? 0,
-          remaining: Math.max((unfiled ?? []).length - batch.length, 0),
+          remaining: Math.max((candidates ?? []).length - batch.length, 0),
           examples,
         },
         200,
